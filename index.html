@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>my chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  
+  <style>
+    /* Reset بسيط */
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #4e54c8, #8f94fb);
+      color: #222;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+    header {
+      position: relative;
+      padding: 18px 100px 18px 20px;
+      text-align: center;
+      background: rgba(30, 30, 60, 0.9);
+      color: #f0f0f0;
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-shadow: 0 0 6px rgba(255,255,255,0.3);
+      flex-shrink: 0;
+      user-select: none;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+      direction: rtl;
+    }
+    #refreshBtn, #fullscreenBtn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #6b70f9;
+      border: none;
+      color: white;
+      font-size: 1.4rem;
+      font-weight: 700;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 4px 14px #6b70f9cc;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      user-select: none;
+      line-height: 1;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #refreshBtn {
+      right: 20px;
+    }
+    #fullscreenBtn {
+      right: 70px;
+    }
+    #refreshBtn:hover, #fullscreenBtn:hover {
+      background: #443dff;
+      transform: translateY(-50%) scale(1.15);
+      box-shadow: 0 6px 20px #443dffcc;
+    }
+
+    #login {
+      padding: 30px 35px;
+      background: rgba(255 255 255 / 0.97);
+      max-width: 480px;
+      margin: 25px auto 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+      transition: max-width 0.3s ease;
+    }
+    #login input {
+      flex: 1 1 180px;
+      min-width: 160px;
+      padding: 14px 20px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      border: 2px solid #6b70f9;
+      border-radius: 14px;
+      outline-offset: 4px;
+      box-shadow: inset 0 3px 8px rgb(0 0 0 / 0.12);
+      transition: border-color 0.4s, box-shadow 0.4s;
+      direction: ltr;
+    }
+    #login input:focus {
+      border-color: #443dff;
+      box-shadow: 0 0 18px #443dffaa;
+    }
+    #login button {
+      background: #443dff;
+      color: white;
+      font-weight: 700;
+      padding: 14px 36px;
+      font-size: 1.3rem;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px #443dffcc;
+      transition: background-color 0.3s ease;
+      flex-shrink: 0;
+      min-width: 130px;
+    }
+    #login button:hover {
+      background: #3125b4;
+      box-shadow: 0 12px 30px #3125b4cc;
+    }
+
+    #chat {
+      flex: 1 1 auto;
+      max-width: 720px;
+      margin: 0 auto 25px;
+      display: flex;
+      flex-direction: column;
+      background: white;
+      border-radius: 24px;
+      box-shadow: 0 0 38px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      height: calc(100vh - 210px);
+      min-height: 480px;
+      position: relative;
+      transition: max-width 0.3s ease;
+    }
+    #messages {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 26px 30px;
+      background: #f4f6ff;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: #6b70f9 #d5dbff;
+    }
+    /* Scrollbar for Webkit */
+    #messages::-webkit-scrollbar {
+      width: 10px;
+    }
+    #messages::-webkit-scrollbar-track {
+      background: #d5dbff;
+      border-radius: 20px;
+    }
+    #messages::-webkit-scrollbar-thumb {
+      background-color: #6b70f9;
+      border-radius: 20px;
+      border: 2px solid #d5dbff;
+    }
+
+    .message {
+      max-width: 72%;
+      margin-bottom: 22px;
+      padding: 16px 22px;
+      border-radius: 28px;
+      font-size: 1.15rem;
+      line-height: 1.45;
+      word-wrap: break-word;
+      box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+      position: relative;
+      user-select: text;
+      background-clip: padding-box;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.3s ease;
+    }
+    .my-message {
+      background: #eee6bb;
+      color: white;
+      margin-left: auto;
+      border-bottom-right-radius: 8px;
+      box-shadow: 0 6px 20px rgb(107 112 249 / 0.7);
+    }
+    .other-message {
+      background: #e0e4ff;
+      color: #222;
+      margin-right: auto;
+      border-bottom-left-radius: 8px;
+    }
+
+    /* تعديل اسم المستخدم */
+    .message strong {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #2a2a72; /* لون أزرق داكن */
+      user-select: text;
+      text-shadow: 0 0 3px rgba(107, 112, 249, 0.5);
+    }
+
+    /* تعديل وقت الرسالة */
+    .message-time {
+      position: absolute;
+      bottom: 8px;
+      left: 14px; /* وضع في الجهة اليسرى */
+      font-size: 0.75rem;
+      color: #6b70f9; /* لون أزرق هادي */
+      font-style: italic;
+      background: rgba(107, 112, 249, 0.1);
+      padding: 2px 8px;
+      border-radius: 12px;
+      user-select: none;
+    }
+
+    /* عرض الصور داخل الرسائل */
+    .message img {
+      max-width: 100%;
+      border-radius: 18px;
+      margin-top: 12px;
+      box-shadow: 0 6px 16px rgb(0 0 0 / 0.12);
+      cursor: pointer;
+      object-fit: contain;
+      max-height: 320px;
+      transition: transform 0.2s ease;
+    }
+    .message img:hover {
+      transform: scale(1.03);
+    }
+
+    #inputArea {
+      display: flex;
+      padding: 16px 22px;
+      background: #eff2ff;
+      border-top: 1px solid #d7d9ff;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      position: relative;
+      flex-wrap: nowrap;
+      overflow-x: hidden;
+      border-radius: 0 0 24px 24px;
+    }
+    #messageInput {
+      flex: 1;
+      font-size: 1.3rem;
+      padding: 14px 18px;
+      border: 2px solid #6b70f9;
+      border-radius: 16px 0 0 16px;
+      outline-offset: 4px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      min-height: 46px;
+      resize: vertical;
+      max-height: 120px;
+    }
+    #messageInput:focus {
+      border-color: #443dff;
+      box-shadow: 0 0 16px #443dffaa;
+    }
+    #sendBtn {
+      background: #443dff;
+      border: none;
+      color: white;
+      font-weight: 700;
+      font-size: 1.35rem;
+      padding: 0 30px;
+      border-radius: 0 16px 16px 0;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      user-select: none;
+      box-shadow: 0 8px 26px #443dffcc;
+      min-height: 46px;
+      flex-shrink: 0;
+      width: 90px;
+    }
+    #sendBtn:hover:not(:disabled) {
+      background: #3125b4;
+      box-shadow: 0 10px 30px #3125b4cc;
+    }
+    #sendBtn:disabled {
+      background: #b0a8d9;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    #emojiBtn, #imageInputBtn {
+      background: transparent;
+      border: none;
+      font-size: 2rem;
+      cursor: pointer;
+      user-select: none;
+      padding: 0 8px;
+      color: #443dff;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      min-height: 42px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    #emojiBtn:hover, #imageInputBtn:hover {
+      background: #dde1ff;
+      transform: scale(1.15);
+      color: #3125b4;
+    }
+    #imageInput {
+      display: none;
+    }
+
+    emoji-picker {
+      position: absolute;
+      bottom: 72px;
+      right: 22px;
+      z-index: 1000;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+      border-radius: 16px;
+      user-select: none;
+      background: white;
+    }
+
+    #statusBar {
+      font-size: 1rem;
+      color: #444;
+      text-align: center;
+      padding: 14px 0;
+      background: #f8f9ff;
+      user-select: none;
+      border-top: 1px solid #ddd;
+      flex-shrink: 0;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    /* --- تحسينات موبايل لشاشات صغيرة 320×658 تقريباً --- */
+    @media (max-width: 600px) {
+      header {
+        padding: 16px 70px 16px 16px;
+        font-size: 1.6rem;
+      }
+      #refreshBtn {
+        right: 16px;
+        width: 34px;
+        height: 34px;
+        font-size: 1.2rem;
+      }
+      #fullscreenBtn {
+        right: 58px;
+        width: 34px;
+        height: 34px;
+        font-size: 1.2rem;
+      }
+      #login {
+        max-width: 95%;
+        padding: 16px 14px;
+        gap: 12px;
+      }
+      #login input {
+        min-width: 110px;
+        font-size: 1rem;
+        padding: 12px 12px;
+      }
+      #login button {
+        font-size: 1.1rem;
+        padding: 10px 20px;
+        min-width: 100px;
+      }
+      #chat {
+        max-width: 100%;
+        height: calc(100vh - 140px);
+        border-radius: 0;
+        box-shadow: none;
+      }
+      #messages {
+        padding: 16px 18px;
+      }
+      .message {
+        font-size: 1rem;
+        padding: 14px 16px;
+        max-width: 85%;
+      }
+      #inputArea {
+        padding: 3px 3px;
+        gap: 8px;
+        border-radius: 0;
+      }
+      #messageInput {
+        width: 70%;
+        min-height: 32px;
+        max-height: 40px;
+        padding: 6px 10px;
+        font-size: 1rem;
+        box-sizing: border-box;
+        border-radius: 16px 0 0 16px;
+      }
+      #sendBtn {
+        font-size: 1.1rem;
+        padding: 0 18px;
+        min-height: 38px;
+        width: 70px;
+      }
+      #emojiBtn, #imageInputBtn {
+        font-size: 1.6rem;
+        min-width: 36px;
+        min-height: 36px;
+        padding: 0 6px;
+      }
+      /* تعديل مكان إيموجي بيكر ليتناسب مع شاشة صغيرة */
+      emoji-picker {
+        bottom: 70px !important;
+        right: 12px !important;
+        width: 280px;
+        max-height: 260px;
+      }
+    }
+  </style>
+  
+  <!-- مكتبة اختيار الإيموجي -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@^1/index.js" defer></script>
+
+</head>
+<body>
+
+<header>
+  شات أونلاين بسيط
+  <button id="fullscreenBtn" title="ملء الشاشة" aria-label="ملء الشاشة">⛶</button>
+  <button id="refreshBtn" title="تحديث الصفحة" aria-label="تحديث الصفحة">⟳</button>
+</header>
+
+<div id="login">
+  <input type="text" id="username" placeholder="اسمك" autocomplete="off" />
+  <input type="text" id="room" placeholder="اسم الغرفة" autocomplete="off" />
+  <button id="enterChat">دخول الشات</button>
+</div>
+
+<div id="chat" hidden>
+  <div id="messages"></div>
+  <div id="inputArea">
+    <button id="emojiBtn" title="اختيار إيموجي" aria-label="اختيار إيموجي">😊</button>
+    <button id="imageInputBtn" title="إرسال صورة" aria-label="إرسال صورة">📷</button>
+    <input type="file" id="imageInput" accept="image/*" />
+    <input type="text" id="messageInput" placeholder="اكتب رسالة..." autocomplete="off" />
+    <button id="sendBtn" disabled>إرسال</button>
+  </div>
+  <div id="statusBar">متصل بالغرفة</div>
+</div>
+
+<emoji-picker id="emojiPicker" style="display:none; position: absolute;"></emoji-picker>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, push, onChildAdded, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  // إعداد Firebase - استبدل بالإعدادات الخاصة بك
+  const firebaseConfig = {
+    apiKey: "AIzaSyCC5y_RhhWcuyfU-b6NUUq1TIw-0F89tyQ",
+    authDomain: "xo-online-61ab0.firebaseapp.com",
+    databaseURL: "https://xo-online-61ab0-default-rtdb.firebaseio.com",
+    projectId: "xo-online-61ab0",
+    storageBucket: "xo-online-61ab0.firebasestorage.app",
+    messagingSenderId: "41989760750",
+    appId: "1:41989760750:web:67c3ba8c164a4f9180f5ff"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+
+  const loginDiv = document.getElementById("login");
+  const chatDiv = document.getElementById("chat");
+  const usernameInput = document.getElementById("username");
+  const roomInput = document.getElementById("room");
+  const enterChatBtn = document.getElementById("enterChat");
+  const messagesDiv = document.getElementById("messages");
+  const messageInput = document.getElementById("messageInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const statusBar = document.getElementById("statusBar");
+  const emojiBtn = document.getElementById("emojiBtn");
+  const emojiPicker = document.getElementById("emojiPicker");
+  const imageInputBtn = document.getElementById("imageInputBtn");
+  const imageInput = document.getElementById("imageInput");
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
+  const refreshBtn = document.getElementById("refreshBtn");
+
+  let username = "";
+  let room = "";
+  let messagesRef = null;
+
+  function formatTime(timestamp) {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function createMessageElement(data) {
+    const div = document.createElement("div");
+    div.classList.add("message");
+    if (data.username === username) {
+      div.classList.add("my-message");
+    } else {
+      div.classList.add("other-message");
+    }
+
+    // اسم المستخدم
+    const strong = document.createElement("strong");
+    strong.textContent = data.username;
+    div.appendChild(strong);
+
+    // نص الرسالة أو الصورة
+    if (data.imageUrl) {
+      const img = document.createElement("img");
+      img.src = data.imageUrl;
+      img.alt = "صورة مرسلة";
+      div.appendChild(img);
+    } else {
+      const p = document.createElement("p");
+      p.textContent = data.text;
+      div.appendChild(p);
+    }
+
+    // وقت الرسالة
+    const timeSpan = document.createElement("span");
+    timeSpan.className = "message-time";
+    timeSpan.textContent = formatTime(data.timestamp || Date.now());
+    div.appendChild(timeSpan);
+
+    return div;
+  }
+
+  enterChatBtn.addEventListener("click", () => {
+    username = usernameInput.value.trim();
+    room = roomInput.value.trim();
+
+    if (!username || !room) {
+      alert("يرجى إدخال اسم المستخدم واسم الغرفة");
+      return;
+    }
+
+    loginDiv.hidden = true;
+    chatDiv.hidden = false;
+    statusBar.textContent = `متصل بالغرفة: ${room}`;
+
+    messagesRef = ref(db, `rooms/${room}/messages`);
+
+    // الاستماع للرسائل الجديدة
+    onChildAdded(messagesRef, (snapshot) => {
+      const message = snapshot.val();
+      const msgElem = createMessageElement(message);
+      messagesDiv.appendChild(msgElem);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+  });
+
+  messageInput.addEventListener("input", () => {
+    sendBtn.disabled = !messageInput.value.trim();
+  });
+
+  sendBtn.addEventListener("click", () => {
+    const text = messageInput.value.trim();
+    if (!text) return;
+
+    push(messagesRef, {
+      username,
+      text,
+      timestamp: serverTimestamp()
+    });
+
+    messageInput.value = "";
+    sendBtn.disabled = true;
+  });
+
+  emojiBtn.addEventListener("click", () => {
+    emojiPicker.style.display = emojiPicker.style.display === "none" ? "block" : "none";
+  });
+
+  emojiPicker.addEventListener("emoji-click", e => {
+    messageInput.value += e.detail.unicode;
+    messageInput.focus();
+    sendBtn.disabled = !messageInput.value.trim();
+  });
+
+  // إرسال صورة
+  imageInputBtn.addEventListener("click", () => {
+    imageInput.click();
+  });
+
+  imageInput.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // قراءة الصورة كـ base64 (لأننا لا نستعمل التخزين السحابي هنا)
+    const reader = new FileReader();
+    reader.onload = () => {
+      const imageUrl = reader.result;
+
+      push(messagesRef, {
+        username,
+        imageUrl,
+        timestamp: serverTimestamp()
+      });
+    };
+    reader.readAsDataURL(file);
+
+    imageInput.value = "";
+  });
+
+  // أزرار ملء الشاشة وتحديث
+  fullscreenBtn.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  });
+  refreshBtn.addEventListener("click", () => {
+    location.reload();
+  });
+
+  // إخفاء picker عند النقر خارجاً
+  document.addEventListener("click", e => {
+    if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) {
+      emojiPicker.style.display = "none";
+    }
+  });
+</script>
+
+</body>
+</html>
